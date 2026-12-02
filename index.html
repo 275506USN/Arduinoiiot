@@ -52,6 +52,11 @@ Systemet er bygget rundt et <strong>Arduino GIGA R1 WiFi</strong>-kort som kjør
 filtrerer målingene, logger data til skytjenesten <strong>ThingSpeak</strong> og kan betjenes fra et
 <strong>C#-basert HMI</strong> på PC og fra en berøringsskjerm på kortet.</p>
 
+<figure id="fig1">
+  <a href="images/giga_foto.jpg"><img src="images/giga_foto.jpg" alt="Foto av Arduino GIGA R1 WiFi-kortet" loading="lazy"></a>
+  <figcaption><b>Figur 1:</b> Arduino GIGA R1 WiFi, kortet som regulerer luftvarmeren.</figcaption>
+</figure>
+
 <h2 id="krav">Problembeskrivelse og krav</h2>
 <p>Kunden ønsket en løsning som oppfyller følgende krav:</p>
 <ol>
@@ -67,14 +72,14 @@ filtrerer målingene, logger data til skytjenesten <strong>ThingSpeak</strong> o
 </ol>
 
 <h2 id="oversikt">Systemoversikt</h2>
-<p>All tidskritisk regulering skjer lokalt på GIGA-kortet, se <a href="#fig1">figur 1</a>. Temperaturen måles,
+<p>All tidskritisk regulering skjer lokalt på GIGA-kortet, se <a href="#fig2">figur 2</a>. Temperaturen måles,
 filtreres og brukes av PI-regulatoren hvert 0,1 sekund. Styresignalet går via DAC0 og en forsterker til
 luftvarmeren. Samme data sendes over USB-seriell til HMI-et og over Wi-Fi til ThingSpeak. Reguleringen
 fortsetter derfor selv om HMI-et eller skytjenesten er utilgjengelig.</p>
 
-<figure id="fig1">
+<figure id="fig2">
   <a href="images/system_overview.png"><img src="images/system_overview.png" alt="Blokkskjema over systemet" loading="lazy"></a>
-  <figcaption><b>Figur 1:</b> Systemoversikt: lokal PI-regulering på Arduino GIGA, C#-HMI over seriell og skylogging til ThingSpeak.</figcaption>
+  <figcaption><b>Figur 2:</b> Systemoversikt: lokal PI-regulering på Arduino GIGA, C#-HMI over seriell og skylogging til ThingSpeak.</figcaption>
 </figure>
 
 <table>

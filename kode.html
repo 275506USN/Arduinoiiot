@@ -39,6 +39,7 @@
   <strong>Innhold på siden</strong>
   <ul>
     <li><a href="#struktur">Kodestruktur</a></li>
+    <li><a href="#ide">Utviklingsmiljø</a></li>
     <li><a href="#bibliotek">SimpleControl-biblioteket</a></li>
     <li><a href="#arduino">Arduino-programmet</a></li>
     <li><a href="#seriell">Seriell kommunikasjon</a></li>
@@ -61,6 +62,19 @@
     <tr><td><code>test_control.cpp</code></td><td>Tester av regulator og filter på PC</td></tr>
   </tbody>
 </table>
+
+<h3 id="ide">Utviklingsmiljø</h3>
+<p>Arduino-koden er utviklet i Arduino IDE med board-pakken <em>Arduino Mbed OS GIGA Boards</em> (4.6.0).
+ThingSpeak-biblioteket (2.1.1) ble installert, men programmet sender data via ThingSpeaks HTTP-endepunkt
+direkte, se <a href="#thingspeak">ThingSpeak</a>. HMI-et er utviklet i C# med Windows Forms.</p>
+
+<figure id="fig8">
+  <div class="fig-grid">
+    <a href="images/ide_giga_boardpakke.png"><img src="images/ide_giga_boardpakke.png" alt="Skjermbilde fra Arduino IDE" loading="lazy"></a>
+    <a href="images/ide_thingspeak_bibliotek.png"><img src="images/ide_thingspeak_bibliotek.png" alt="Skjermbilde fra Arduino IDE" loading="lazy"></a>
+  </div>
+  <figcaption><b>Figur 8:</b> Board-pakken for GIGA R1 og ThingSpeak-biblioteket i Arduino IDE.</figcaption>
+</figure>
 
 <h2 id="bibliotek">SimpleControl-biblioteket</h2>
 <p>Regulatoren og filteret er skilt ut i et eget Arduino-bibliotek. Dermed holder hovedprogrammet seg til I/O,
@@ -104,7 +118,7 @@ temperaturen fra simulatoren eller sensoren, filtrerer den, beregner styresignal
       MODEL_TIME_CONSTANT_S;
   return simulatedTemperatureC;
 }</code></pre>
-  <figcaption><b>Kodeutdrag 2:</b> Simulatoren: modellen fra <a href="metode.html#fig4">figur 4</a> implementert i C++. (<code>AirHeaterIoT.ino</code>, linje 93–99)</figcaption>
+  <figcaption><b>Kodeutdrag 2:</b> Simulatoren: modellen fra <a href="metode.html#fig5">figur 5</a> implementert i C++. (<code>AirHeaterIoT.ino</code>, linje 93–99)</figcaption>
 </figure>
 
 <figure class="code" id="kode3">
@@ -215,19 +229,39 @@ svaret leses i senere gjennomløp av <code>loop()</code>, slik at reguleringen a
   path += String(runMode == RunMode::SIM ? 0 : 1);</code></pre>
   <figcaption><b>Kodeutdrag 6:</b> Oppbygging av ThingSpeak-forespørselen. API-nøkkelen hentes fra <code>arduino_secrets.h</code>. (<code>AirHeaterIoT.ino</code>, linje 148–161)</figcaption>
 </figure>
-<p class="todo">TODO: Sett inn skjermbilde av ThingSpeak-kanalen med data fra GIGA-kortet.</p>
+<p><a href="#fig10">Figur 10</a> viser data i ThingSpeak-kanalen <em>IOT_arduino</em>, sendt fra GIGA-kortet
+i simuleringsmodus. Settpunktet er endret mellom 25 °C og 32 °C, og den filtrerte temperaturen følger etter.
+Styresignalet ligger på ca. 1,4 V ved 25 °C og ca. 3,4 V ved 32 °C, som stemmer med modellen
+(T = T<sub>amb</sub> + K<sub>u</sub>&middot;u).</p>
+
+<figure id="fig10">
+  <div class="fig-grid">
+    <a href="images/thingspeak_field1.png"><img src="images/thingspeak_field1.png" alt="ThingSpeak-graf" loading="lazy"></a>
+    <a href="images/thingspeak_field2.png"><img src="images/thingspeak_field2.png" alt="ThingSpeak-graf" loading="lazy"></a>
+    <a href="images/thingspeak_field3.png"><img src="images/thingspeak_field3.png" alt="ThingSpeak-graf" loading="lazy"></a>
+  </div>
+  <figcaption><b>Figur 10:</b> Data logget i ThingSpeak: filtrert temperatur (field1), settpunkt (field2) og styresignal (field3).</figcaption>
+</figure>
 
 <h2 id="hmi">C#-HMI</h2>
-<p>HMI-et er en .NET 8 Windows Forms-applikasjon (<a href="#fig7">figur 7</a>). Brukeren velger COM-port,
+<p>HMI-et er en .NET 8 Windows Forms-applikasjon (<a href="#fig9">figur 9</a>). Brukeren velger COM-port,
 kobler til og kan endre settpunkt, K<sub>p</sub> og T<sub>i</sub>. En timer leser seriell-porten hvert 100. ms,
 deler innkommende tekst i linjer og tolker <code>DATA</code>-linjene (<a href="#kode7">kodeutdrag 7</a>).
 Kommandoer sendes som tekstlinjer (<a href="#kode8">kodeutdrag 8</a>).</p>
 
-<figure id="fig7">
-  <a href="images/hmi_mockup.png"><img src="images/hmi_mockup.png" alt="C# HMI" loading="lazy"></a>
-  <figcaption><b>Figur 7:</b> Oppsettet i C#-HMI-et: verdier og knapper til venstre, sanntidskurve til høyre.</figcaption>
+<figure id="fig9">
+  <a href="images/hmi_skjermbilde.png"><img src="images/hmi_skjermbilde.png" alt="Skjermbilde av C#-HMI" loading="lazy"></a>
+  <figcaption><b>Figur 9:</b> C#-HMI-et: innstillinger og måleverdier til venstre, sanntidskurve for temperatur og settpunkt til høyre.</figcaption>
 </figure>
-<p class="todo">TODO: Bytt figur 7 med et skjermbilde av HMI-et mens det kjører mot Arduino.</p>
+<p><a href="#video1">Video 1</a> viser HMI-et koblet til GIGA-kortet på COM4 i simuleringsmodus. Settpunktet
+endres, og temperaturen (blå) følger settpunktet (rød, stiplet) i sanntid.</p>
+<figure id="video1">
+  <video controls muted playsinline preload="metadata" poster="images/hmi_demo_poster.jpg">
+    <source src="images/hmi_demo.mp4" type="video/mp4">
+    Nettleseren din kan ikke vise videoen. <a href="images/hmi_demo.mp4">Last ned videoen</a>.
+  </video>
+  <figcaption><b>Video 1:</b> Demonstrasjon av C#-HMI-et mot Arduino GIGA (uten lyd, 67 s).</figcaption>
+</figure>
 
 <figure class="code" id="kode7">
   <pre><code class="language-csharp">    private void ProcessLine(string line)

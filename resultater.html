@@ -41,28 +41,29 @@
     <li><a href="#simulering">Simulering av lukket sløyfe</a></li>
     <li><a href="#filterres">Lavpassfilter</a></li>
     <li><a href="#nokkeltall">Nøkkeltall</a></li>
+    <li><a href="#logget">Logget data og HMI</a></li>
     <li><a href="#reell">Test mot virkelig prosess</a></li>
   </ul>
 </div>
 
 <h2 id="simulering">Simulering av lukket sløyfe</h2>
 <p>Testen starter på 20 °C. Settpunktet er 25 °C, endres til 32 °C etter 20 s og til 28 °C etter 120 s.
-Det er lagt til målestøy med standardavvik på ca. 0,18 °C. <a href="#fig8">Figur 8</a> viser at
+Det er lagt til målestøy med standardavvik på ca. 0,18 °C. <a href="#fig11">Figur 11</a> viser at
 temperaturen følger settpunktet uten varige svingninger. Etter steget til 32 °C går styresignalet i metning på
 5 V, og anti-windup hindrer at integralleddet vokser og gir oversving.</p>
 
-<figure id="fig8">
+<figure id="fig11">
   <a href="images/closed_loop_simulation.png"><img src="images/closed_loop_simulation.png" alt="Simulering av lukket sløyfe" loading="lazy"></a>
-  <figcaption><b>Figur 8:</b> Simulert temperatur (øverst) og styresignal (nederst) med K<sub>p</sub> = 0,8 og T<sub>i</sub> = 20 s.</figcaption>
+  <figcaption><b>Figur 11:</b> Simulert temperatur (øverst) og styresignal (nederst) med K<sub>p</sub> = 0,8 og T<sub>i</sub> = 20 s.</figcaption>
 </figure>
 
 <h2 id="filterres">Lavpassfilter</h2>
-<p><a href="#fig9">Figur 9</a> viser et utsnitt av målingen. Filteret reduserer standardavviket for støyen fra
+<p><a href="#fig12">Figur 12</a> viser et utsnitt av målingen. Filteret reduserer standardavviket for støyen fra
 0.185 °C til 0.048 °C, altså omtrent 74 %.</p>
 
-<figure id="fig9">
+<figure id="fig12">
   <a href="images/filter_comparison.png"><img src="images/filter_comparison.png" alt="Filtereffekt" loading="lazy"></a>
-  <figcaption><b>Figur 9:</b> Rått sensorsignal, lavpassfiltrert signal og modelltemperatur (utsnitt 175–195 s).</figcaption>
+  <figcaption><b>Figur 12:</b> Rått sensorsignal, lavpassfiltrert signal og modelltemperatur (utsnitt 175–195 s).</figcaption>
 </figure>
 
 <h2 id="nokkeltall">Nøkkeltall</h2>
@@ -77,6 +78,12 @@ temperaturen følger settpunktet uten varige svingninger. Etter steget til 32 °
     <tr><td>Støy etter filter (std.avvik)</td><td>0.048 °C</td><td>Ca. 74 % reduksjon</td></tr>
   </tbody>
 </table>
+
+<h2 id="logget">Logget data og HMI</h2>
+<p>Hele kjeden fra GIGA-kortet til ThingSpeak og HMI-et er testet i simuleringsmodus. Dataene i ThingSpeak
+(<a href="kode.html#fig10">figur 10</a>) og sanntidskurven i HMI-et (<a href="kode.html#video1">video 1</a>)
+viser samme oppførsel som simuleringen i <a href="#fig11">figur 11</a>: temperaturen følger settpunktet uten
+varige svingninger.</p>
 
 <h2 id="reell">Test mot virkelig prosess</h2>
 <p class="todo">TODO: Legg inn bilde av oppkoblingen, måling av 0–5 V-utgangen og respons fra den virkelige
