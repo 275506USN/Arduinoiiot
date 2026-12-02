@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybersikkerhet – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html" class="active">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Cybersikkerhet</h1>
+    <p>Risikoer og tiltak for et nettverkstilkoblet reguleringssystem</p>
+  </div>
+</div>
+
+<main>
+
+<p>Et tilkoblet reguleringssystem har både informasjonssikkerhets- og prosessikkerhetsrisiko. Hovedprinsippet i
+løsningen er at reguleringssløyfen kjører lokalt, mens nettverket kun brukes til overvåking og logging.</p>
+<table>
+  <caption>Tabell 8: Risikoer, konsekvenser og tiltak.</caption>
+  <thead><tr><th>Risiko</th><th>Konsekvens</th><th>Tiltak i løsningen / anbefalt forbedring</th></tr></thead>
+  <tbody>
+    <tr><td>Wi-Fi-passord eller API-nøkkel lekker</td><td>Uautorisert tilgang til nettverk eller ThingSpeak-kanal</td><td>Hemmeligheter ligger i <code>arduino_secrets.h</code>, som ikke deles. Nøkler roteres ved lekkasje.</td></tr>
+    <tr><td>HTTP-trafikk avlyttes</td><td>API-nøkkel og data kan leses</td><td>HTTP er kun brukt i prototypen. I produksjon bør HTTPS eller MQTT med TLS brukes.</td></tr>
+    <tr><td>Uautoriserte serielle kommandoer</td><td>Endret settpunkt eller regulatorparametere</td><td>Verdier begrenses i koden (<a href="kode.html#kode5">kodeutdrag 5</a>). Fysisk tilgang må sikres, og autentisering bør legges til.</td></tr>
+    <tr><td>Offentlig ThingSpeak-kanal</td><td>Driftsdata synlig for andre</td><td>Privat kanal med lese-API-nøkkel.</td></tr>
+    <tr><td>Nettverk eller sky faller ut</td><td>Tap av historikk og fjernovervåking</td><td>PI-regulatoren kjører lokalt, og ikke-blokkerende nettverkskode gjør reguleringen uavhengig av skyen.</td></tr>
+    <tr><td>Feil kommando eller programfeil</td><td>For høy temperatur</td><td>Utgangen begrenses til 0–5 V, egen <code>OUTPUT=ON</code>-kommando og <code>OUTPUT=OFF</code> for nødstopp. Uavhengig termisk sikring anbefales.</td></tr>
+    <tr><td>Utdatert programvare</td><td>Kjente sårbarheter kan utnyttes</td><td>Hold Arduino-kjerne, biblioteker og PC oppdatert.</td></tr>
+  </tbody>
+</table>
+<p>For et industrielt system bør man i tillegg vurdere nettverkssegmentering, sikker enhetsidentitet, signert
+fastvare, logging av endringer og begrensning av antall forespørsler.</p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

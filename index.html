@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html" class="active">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi</h1>
+    <p>PI-regulering, lavpassfilter, skylogging med ThingSpeak og HMI – i ett system</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#innledning">Innledning</a></li>
+    <li><a href="#krav">Problembeskrivelse og krav</a></li>
+    <li><a href="#oversikt">Systemoversikt</a></li>
+    <li><a href="#video">Videopresentasjon</a></li>
+  </ul>
+</div>
+
+<h2 id="innledning">Innledning</h2>
+<p>Denne nettsiden dokumenterer et innebygd system for temperaturregulering av en luftvarmer
+(<em>Air Heater</em>), en småskala industriell prosess med vifte, varmeelement og temperaturmåling.
+Systemet er bygget rundt et <strong>Arduino GIGA R1 WiFi</strong>-kort som kjører en PI-regulator lokalt,
+filtrerer målingene, logger data til skytjenesten <strong>ThingSpeak</strong> og kan betjenes fra et
+<strong>C#-basert HMI</strong> på PC og fra en berøringsskjerm på kortet.</p>
+
+<h2 id="krav">Problembeskrivelse og krav</h2>
+<p>Kunden ønsket en løsning som oppfyller følgende krav:</p>
+<ol>
+  <li>En diskret PI(D)-regulator programmert fra bunnen av, uten ferdige PID-biblioteker.</li>
+  <li>Lavpassfilter for å fjerne støy fra temperaturmålingen.</li>
+  <li>Analog utgang på 0–5 V til luftvarmeren.</li>
+  <li>Regulator og filter samlet i et eget, gjenbrukbart Arduino-bibliotek.</li>
+  <li>En simulator av luftvarmeren, slik at systemet kan testes før den virkelige prosessen kobles til.</li>
+  <li>Lagring av måledata i skyen (ThingSpeak).</li>
+  <li>Justering av settpunkt og regulatorparametere uten ny kompilering.</li>
+  <li>Et HMI (Human Machine Interface) for overvåking og betjening.</li>
+  <li>En vurdering av cybersikkerhet for systemet.</li>
+</ol>
+
+<h2 id="oversikt">Systemoversikt</h2>
+<p>All tidskritisk regulering skjer lokalt på GIGA-kortet, se <a href="#fig1">figur 1</a>. Temperaturen måles,
+filtreres og brukes av PI-regulatoren hvert 0,1 sekund. Styresignalet går via DAC0 og en forsterker til
+luftvarmeren. Samme data sendes over USB-seriell til HMI-et og over Wi-Fi til ThingSpeak. Reguleringen
+fortsetter derfor selv om HMI-et eller skytjenesten er utilgjengelig.</p>
+
+<figure id="fig1">
+  <a href="images/system_overview.png"><img src="images/system_overview.png" alt="Blokkskjema over systemet" loading="lazy"></a>
+  <figcaption><b>Figur 1:</b> Systemoversikt: lokal PI-regulering på Arduino GIGA, C#-HMI over seriell og skylogging til ThingSpeak.</figcaption>
+</figure>
+
+<table>
+  <caption>Tabell 1: Hoveddelene i systemet og hvor de er beskrevet.</caption>
+  <thead><tr><th>Del</th><th>Funksjon</th><th>Beskrevet i</th></tr></thead>
+  <tbody>
+    <tr><td>Arduino GIGA R1 WiFi</td><td>Regulering, filtrering, simulator, I/O og Wi-Fi</td><td><a href="metode.html#maskinvare">Metode</a>, <a href="kode.html#arduino">Programvare</a></td></tr>
+    <tr><td>SimpleControl-bibliotek</td><td>PI-regulator og lavpassfilter</td><td><a href="kode.html#bibliotek">Programvare</a></td></tr>
+    <tr><td>C# Windows Forms HMI</td><td>Betjening og sanntidskurve over USB-seriell</td><td><a href="kode.html#hmi">Programvare</a></td></tr>
+    <tr><td>ThingSpeak</td><td>Tidsstemplet historikk i skyen</td><td><a href="kode.html#thingspeak">Programvare</a></td></tr>
+  </tbody>
+</table>
+
+<h2 id="video">Videopresentasjon</h2>
+<p>Videoen gir en gjennomgang av systemet med demonstrasjon.</p>
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/YHCuQEbrWGU" title="Videopresentasjon av luftvarmersystemet"
+          allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+<p>Åpne videoen på YouTube: <a href="https://youtu.be/YHCuQEbrWGU">https://youtu.be/YHCuQEbrWGU</a></p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

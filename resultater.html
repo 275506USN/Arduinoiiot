@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultater – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html" class="active">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Resultater</h1>
+    <p>Simulering av lukket sløyfe og effekten av lavpassfilteret</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#simulering">Simulering av lukket sløyfe</a></li>
+    <li><a href="#filterres">Lavpassfilter</a></li>
+    <li><a href="#nokkeltall">Nøkkeltall</a></li>
+    <li><a href="#reell">Test mot virkelig prosess</a></li>
+  </ul>
+</div>
+
+<h2 id="simulering">Simulering av lukket sløyfe</h2>
+<p>Testen starter på 20 °C. Settpunktet er 25 °C, endres til 32 °C etter 20 s og til 28 °C etter 120 s.
+Det er lagt til målestøy med standardavvik på ca. 0,18 °C. <a href="#fig8">Figur 8</a> viser at
+temperaturen følger settpunktet uten varige svingninger. Etter steget til 32 °C går styresignalet i metning på
+5 V, og anti-windup hindrer at integralleddet vokser og gir oversving.</p>
+
+<figure id="fig8">
+  <a href="images/closed_loop_simulation.png"><img src="images/closed_loop_simulation.png" alt="Simulering av lukket sløyfe" loading="lazy"></a>
+  <figcaption><b>Figur 8:</b> Simulert temperatur (øverst) og styresignal (nederst) med K<sub>p</sub> = 0,8 og T<sub>i</sub> = 20 s.</figcaption>
+</figure>
+
+<h2 id="filterres">Lavpassfilter</h2>
+<p><a href="#fig9">Figur 9</a> viser et utsnitt av målingen. Filteret reduserer standardavviket for støyen fra
+0.185 °C til 0.048 °C, altså omtrent 74 %.</p>
+
+<figure id="fig9">
+  <a href="images/filter_comparison.png"><img src="images/filter_comparison.png" alt="Filtereffekt" loading="lazy"></a>
+  <figcaption><b>Figur 9:</b> Rått sensorsignal, lavpassfiltrert signal og modelltemperatur (utsnitt 175–195 s).</figcaption>
+</figure>
+
+<h2 id="nokkeltall">Nøkkeltall</h2>
+<table>
+  <caption>Tabell 7: Resultater fra simuleringen.</caption>
+  <thead><tr><th>Størrelse</th><th>Resultat</th><th>Tolkning</th></tr></thead>
+  <tbody>
+    <tr><td>Maksimalt styresignal</td><td>5.0 V</td><td>Øvre grense overholdes</td></tr>
+    <tr><td>Avvik til slutt</td><td>-0.054 °C</td><td>Ubetydelig stasjonært avvik</td></tr>
+    <tr><td>RMSE siste 60 s</td><td>0.044 °C</td><td>Stabil regulering etter siste steg</td></tr>
+    <tr><td>Støy før filter (std.avvik)</td><td>0.185 °C</td><td>Simulert målestøy</td></tr>
+    <tr><td>Støy etter filter (std.avvik)</td><td>0.048 °C</td><td>Ca. 74 % reduksjon</td></tr>
+  </tbody>
+</table>
+
+<h2 id="reell">Test mot virkelig prosess</h2>
+<p class="todo">TODO: Legg inn bilde av oppkoblingen, måling av 0–5 V-utgangen og respons fra den virkelige
+luftvarmeren – eller fjern denne delen hvis løsningen kun presenteres i simuleringsmodus.</p>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

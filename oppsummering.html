@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diskusjon og konklusjon – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html" class="active">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Diskusjon og konklusjon</h1>
+    <p>Vurdering av løsningen og videre arbeid</p>
+  </div>
+</div>
+
+<main>
+
+<h2 id="diskusjon">Diskusjon</h2>
+<ul>
+  <li><strong>Valg av regulator:</strong> PI er nok for en langsom termisk prosess. Derivatleddet ville forsterket målestøyen.</li>
+  <li><strong>Lokal regulering:</strong> Ved å kjøre regulatoren på GIGA-kortet er reguleringen uavhengig av Wi-Fi, sky og PC.</li>
+  <li><strong>ThingSpeak via HTTP:</strong> Direkte HTTP løste et kompatibilitetsproblem med ThingSpeak-biblioteket på GIGA, men er ikke kryptert.</li>
+  <li><strong>Modellparametere:</strong> K<sub>u</sub> og &tau; er anslag. De bør identifiseres fra den virkelige luftvarmeren, og regulatoren bør justeres etter det.</li>
+  <li><strong>Begrensninger:</strong> <span class="todo">TODO: si hva som er testet på ekte maskinvare og hva som kun er simulert.</span></li>
+</ul>
+
+<h2 id="konklusjon">Konklusjon</h2>
+<ul>
+  <li>En diskret PI-regulator med anti-windup og et lavpassfilter er laget fra bunnen av i et eget Arduino-bibliotek.</li>
+  <li>Simuleringen viser stabil regulering med RMSE på 0,044 °C de siste 60 sekundene.</li>
+  <li>Lavpassfilteret reduserer målestøyen med omtrent 74 %.</li>
+  <li>Data logges til ThingSpeak hvert 20. sekund uten at reguleringen blokkeres.</li>
+  <li>Systemet kan betjenes fra et C#-HMI på PC og fra berøringsskjermen på GIGA-kortet.</li>
+  <li>Videre arbeid: test mot den virkelige luftvarmeren, HTTPS/MQTT med TLS og autentisering av kommandoer.</li>
+</ul>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metode – Luftvarmer IoT</title>
+  <meta name="description" content="IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="index.html">Luftvarmer IoT</a>
+    <nav aria-label="Hovedmeny">
+      <ul>
+      <li><a href="index.html">Hjem</a></li>
+      <li><a href="metode.html" class="active">Metode</a></li>
+      <li><a href="kode.html">Programvare</a></li>
+      <li><a href="resultater.html">Resultater</a></li>
+      <li><a href="sikkerhet.html">Cybersikkerhet</a></li>
+      <li><a href="oppsummering.html">Konklusjon</a></li>
+      <li><a href="referanser.html">Referanser</a></li>
+      <li><a href="ki.html">KI-bruk</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Metode</h1>
+    <p>Maskinvare, matematisk modell, regulator og filter</p>
+  </div>
+</div>
+
+<main>
+
+<div class="toc">
+  <strong>Innhold på siden</strong>
+  <ul>
+    <li><a href="#maskinvare">Maskinvare og tilkobling</a></li>
+    <li><a href="#modell">Matematisk modell og simulator</a></li>
+    <li><a href="#regulator">Diskret PI-regulator</a></li>
+    <li><a href="#filter">Lavpassfilter</a></li>
+    <li><a href="#drift">Driftsmoduser</a></li>
+  </ul>
+</div>
+
+<h2 id="maskinvare">Maskinvare og tilkobling</h2>
+<table>
+  <caption>Tabell 2: Inn- og utganger på Arduino GIGA R1 WiFi.</caption>
+  <thead><tr><th>Signal</th><th>Pinne</th><th>Funksjon</th></tr></thead>
+  <tbody>
+    <tr><td>Temperatur</td><td>A0</td><td>TMP36, 10 kΩ NTC-termistor eller temperaturutgangen på luftvarmeren</td></tr>
+    <tr><td>Settpunkt-potensiometer</td><td>A1</td><td>Valgfritt settpunkt 20–40 °C</td></tr>
+    <tr><td>Knapp opp / ned</td><td>D2 / D3</td><td>Endrer settpunktet med 0,5 °C</td></tr>
+    <tr><td>Status-LED</td><td>D6</td><td>Lysstyrken følger styresignalet</td></tr>
+    <tr><td>Styresignal</td><td>DAC0</td><td>0–3,3 V til forsterker med forsterkning 1,51 → 0–5 V</td></tr>
+  </tbody>
+</table>
+<p>GIGA-kortets DAC gir bare 0–3,3 V, mens luftvarmeren trenger 0–5 V. En ikke-inverterende
+operasjonsforsterker med R<sub>g</sub> = 10 kΩ og R<sub>f</sub> = 5,1 kΩ gir forsterkningen i
+<a href="#fig3">figur 3</a>. Koblingen er vist i <a href="#fig2">figur 2</a>.</p>
+
+<figure id="fig2">
+  <a href="images/giga_wiring.png"><img src="images/giga_wiring.png" alt="Koblingsskjema" loading="lazy"></a>
+  <figcaption><b>Figur 2:</b> Forenklet koblingsskjema med signaltilpasning mellom GIGA-kortet og luftvarmeren.</figcaption>
+</figure>
+
+<figure id="fig3">
+  <a href="images/equation_amplifier.png"><img src="images/equation_amplifier.png" alt="Formel for forsterkning" loading="lazy"></a>
+  <figcaption><b>Figur 3:</b> Forsterkning i den ikke-inverterende forsterkeren.</figcaption>
+</figure>
+
+<h2 id="modell">Matematisk modell og simulator</h2>
+<p>Luftvarmeren er modellert som et førsteordens system. Utgangspunktet er differensiallikningen</p>
+<p class="equation">&tau; &middot; dT/dt = &minus;T + K<sub>u</sub> &middot; u(t) + T<sub>amb</sub></p>
+<ul>
+  <li><strong>T</strong> – temperaturen i luftvarmeren [°C]</li>
+  <li><strong>u</strong> – styresignalet [V], 0–5 V</li>
+  <li><strong>K<sub>u</sub> = 3,5 °C/V</strong> – forsterkning: hvor mye varmere luften blir per volt</li>
+  <li><strong>&tau; = 23 s</strong> – tidskonstant: hvor raskt temperaturen endrer seg</li>
+  <li><strong>T<sub>amb</sub> = 20 °C</strong> – omgivelsestemperatur</li>
+</ul>
+<p>Likningen sier at temperaturen alltid beveger seg mot likevektsverdien T<sub>amb</sub> + K<sub>u</sub>&middot;u,
+og at endringen er raskere jo lenger unna likevekten den er. Tidsforsinkelsen er satt til null.
+Modellen er diskretisert med Euler forover og samplingstid T<sub>s</sub> = 0,1 s
+(<a href="#fig4">figur 4</a>). Simulatoren bruker samme regulator og samme samplingstid som ved
+drift mot den virkelige prosessen, se <a href="kode.html#kode2">kodeutdrag 2</a>.</p>
+
+<figure id="fig4">
+  <a href="images/equation_model.png"><img src="images/equation_model.png" alt="Diskret modell" loading="lazy"></a>
+  <figcaption><b>Figur 4:</b> Diskret modell av luftvarmeren (Euler forover).</figcaption>
+</figure>
+
+<h2 id="regulator">Diskret PI-regulator</h2>
+<p>En PI-regulator er tilstrekkelig for en langsom termisk prosess, og man unngår at derivatleddet forsterker
+målestøy. Integralleddet er diskretisert med rektangelmetoden. Utgangen begrenses til 0–5 V, og
+betinget integrasjon (anti-windup) stopper integralet når utgangen er i metning
+(<a href="#fig5">figur 5</a>, <a href="kode.html#kode1">kodeutdrag 1</a>).</p>
+
+<figure id="fig5">
+  <a href="images/equation_pi.png"><img src="images/equation_pi.png" alt="PI-regulator" loading="lazy"></a>
+  <figcaption><b>Figur 5:</b> Diskret PI-regulator med metning.</figcaption>
+</figure>
+<table>
+  <caption>Tabell 3: Regulator- og filterparametere.</caption>
+  <thead><tr><th>Parameter</th><th>Verdi</th><th>Betydning</th></tr></thead>
+  <tbody>
+    <tr><td>T<sub>s</sub></td><td>0,10 s</td><td>Samplingstid for regulator og filter</td></tr>
+    <tr><td>K<sub>p</sub></td><td>0.80</td><td>Proporsjonalforsterkning [V/°C]</td></tr>
+    <tr><td>T<sub>i</sub></td><td>20.0 s</td><td>Integraltid</td></tr>
+    <tr><td>T<sub>f</sub></td><td>1.0 s</td><td>Tidskonstant i lavpassfilteret</td></tr>
+    <tr><td>u<sub>min</sub> – u<sub>max</sub></td><td>0–5 V</td><td>Gyldig område for styresignalet</td></tr>
+  </tbody>
+</table>
+
+<h2 id="filter">Lavpassfilter</h2>
+<p>Et førsteordens lavpassfilter glatter ut tilfeldig støy fra sensoren før målingen brukes av regulatoren
+(<a href="#fig6">figur 6</a>). Filtertidskonstanten T<sub>f</sub> = 1,0 s er ti ganger samplingstiden og mye
+kortere enn prosessens tidskonstant på 23 s, slik at filteret ikke gjør reguleringen merkbart tregere.</p>
+
+<figure id="fig6">
+  <a href="images/equation_filter.png"><img src="images/equation_filter.png" alt="Lavpassfilter" loading="lazy"></a>
+  <figcaption><b>Figur 6:</b> Diskret førsteordens lavpassfilter.</figcaption>
+</figure>
+
+<h2 id="drift">Driftsmoduser</h2>
+<ul>
+  <li><strong>SIM</strong> – simulatoren erstatter prosessen. Den fysiske utgangen er alltid 0 V.</li>
+  <li><strong>REAL</strong> – den valgte sensoren leses. Utgangen er fortsatt av til kommandoen <code>OUTPUT=ON</code> blir sendt.</li>
+  <li><strong>OUTPUT=OFF</strong> – setter utgangen til 0 V umiddelbart og nullstiller regulatoren.</li>
+</ul>
+
+</main>
+
+<footer>
+  <p>IoT-basert temperaturregulering av luftvarmer med Arduino GIGA R1 WiFi &middot; Marius Bjørnback &middot; Universitetet i Sørøst-Norge (USN), 2026</p>
+</footer>
+</body>
+</html>
