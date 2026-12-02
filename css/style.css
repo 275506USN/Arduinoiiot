@@ -219,3 +219,8 @@ figure.code { background: #fafcfd; }
 figure.code figcaption { text-align: left; }
 .equation { text-align: center; font-size: 1.15rem; margin: 14px 0; }
 [id] { scroll-margin-top: 70px; }
+.fig-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; }
+.fig-grid a { flex: 1 1 260px; max-width: 480px; }
+.fig-grid img { width: 100%; }
+figure video { display: block; max-width: 100%; margin: 0 auto; border-radius: 4px; }
+#fig1 img { max-width: 620px; }
